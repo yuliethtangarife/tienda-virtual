@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrito - ModaFácil</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="header">
+  <div class="container bar">
+    <a class="logo" href="index.html">ModaFácil</a>
+    <nav class="nav">
+      <a href="index.html" class="btn secondary">Tienda</a>
+      <a href="cart.html" class="btn secondary" id="miniCartBtn">Carrito (<span id="miniCartCount">0</span>)</a>
+      <a href="login.html" class="btn" id="loginBtn">Login</a>
+      <button class="btn secondary" id="logoutBtn" style="display:none">Salir</button>
+    </nav>
+  </div>
+</header>
+<div class="container">
+
+<h1>Carrito</h1>
+<div id="items"></div>
+<div class="space"></div>
+<div id="summary" class="card" style="display:none">
+  <div class="content">
+    <div class="row" style="justify-content:space-between">
+      <strong>Total</strong>
+      <strong id="total"></strong>
+    </div>
+    <a href="checkout.html" class="btn">Continuar al pago</a>
+    <button class="btn secondary" id="clear">Vaciar carrito</button>
+  </div>
+</div>
+
+</div>
+<footer class="footer">
+
+<script src="js/store.js"></script>
+<script>
+(function(){
+  const cont = document.getElementById('items');
+  const totalEl = document.getElementById('total');
+  const summary = document.getElementById('summary');
+  const btnClear = document.getElementById('clear');
+
+  function render(){
+    const list = Cart.list();
+    cont.innerHTML='';
+    if(!list.length){
+      cont.innerHTML = '<div class="empty">Tu carrito está vacío</div>';
+      summary.style.display='none';
+      return;
+    }
+    summary.style.display='block';
+    let total = 0;
+    list.forEach(i=>{
+      const p = Products.find(i.productId);
+      const line = document.createElement('div');
+      line.className='card inline';
+      const subtotal = p.price * i.qty;
+      total += subtotal;
+      line.innerHTML = `
+        <img src="${p.image}" alt="${p.name}">
+        <div class="content" style="flex:1">
+          <div class="row" style="justify-content:space-between">
+            <strong>${p.name}</strong>
+            <div>${formatCurrency(subtotal)}</div>
+          </div>
+          <div class="row">
+            <label>Cantidad</label>
+            <input type="number" min="1" value="${i.qty}" class="input qty" style="width:90px">
+            <button class="btn secondary remove">Quitar</button>
+          </div>
+          <small>${p.description}</small>
+        </div>`;
+      line.querySelector('.qty').addEventListener('change', (e)=>{
+        const v = Math.max(1, Number(e.target.value||1));
+        Cart.setQty(i.productId, v);
+        syncHeader();
+        render();
+      });
+      line.querySelector('.remove').addEventListener('click', ()=>{
+        Cart.remove(i.productId);
+        syncHeader();
+        render();
+      });
+      cont.appendChild(line);
+    });
+    totalEl.textContent = formatCurrency(total);
+  }
+
+  btnClear.addEventListener('click', ()=>{
+    if(confirm('¿Vaciar carrito?')){
+      Cart.clear(); syncHeader(); render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

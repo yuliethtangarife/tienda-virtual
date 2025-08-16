@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - ModaFácil</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="header">
+  <div class="container bar">
+    <a class="logo" href="index.html">ModaFácil</a>
+    <nav class="nav">
+      <a href="index.html" class="btn secondary">Tienda</a>
+      <a href="cart.html" class="btn secondary" id="miniCartBtn">Carrito (<span id="miniCartCount">0</span>)</a>
+      <a href="login.html" class="btn" id="loginBtn">Login</a>
+      <button class="btn secondary" id="logoutBtn" style="display:none">Salir</button>
+    </nav>
+  </div>
+</header>
+<div class="container">
+
+<h1>Dashboard</h1>
+<p><small>Solo <strong>Admin</strong> puede eliminar productos. Vendedor puede crear y editar.</small></p>
+<div class="card">
+  <div class="content">
+    <form id="prodForm" class="form">
+      <div class="row">
+        <input class="input" name="name" placeholder="Nombre" required>
+        <input class="input" type="number" name="price" placeholder="Precio (COP)" required>
+        <input class="input" type="number" name="stock" placeholder="Stock" required>
+      </div>
+      <div class="row">
+        <input class="input" name="image" placeholder="Ruta de imagen (ej: assets/images/prod7.svg)" required>
+      </div>
+      <textarea class="input" name="description" placeholder="Descripción" rows="2" required></textarea>
+      <div class="row">
+        <button class="btn success" type="submit">Guardar</button>
+        <button class="btn secondary" type="button" id="cancelEdit" style="display:none">Cancelar edición</button>
+      </div>
+      <input type="hidden" name="id">
+    </form>
+  </div>
+</div>
+<div class="space"></div>
+<table class="table" id="prodTable">
+  <thead>
+    <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Imagen</th><th>Acciones</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+</div>
+<footer class="footer">
+
+</footer>
+<script src="js/store.js"></script>
+<script>
+(function(){
+  const user = Auth.current();
+  if(!user){ alert('Inicia sesión para continuar'); location.href='login.html'; return; }
+
+  const form = document.getElementById('prodForm');
+  const cancel = document.getElementById('cancelEdit');
+  const tbody = document.querySelector('#prodTable tbody');
+  let editId = null;
+
+  function render(){
+    const list = Products.all();
+    tbody.innerHTML='';
+    list.forEach(p=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${p.id}</td>
+        <td>${p.name}</td>
+        <td>${formatCurrency(p.price)}</td>
+        <td>${p.stock}</td>
+        <td><small>${p.image}</small></td>
+        <td class="row">
+          <button class="btn secondary edit">Editar</button>
+          <button class="btn danger del">Eliminar</button>
+        </td>`;
+      tr.querySelector('.edit').addEventListener('click', ()=>{
+        editId = p.id;
+        form.name.value = p.name;
+        form.price.value = p.price;
+        form.stock.value = p.stock;
+        form.image.value = p.image;
+        form.description.value = p.description;
+        form.id.value = p.id;
+        cancel.style.display='inline-block';
+      });
+      tr.querySelector('.del').addEventListener('click', ()=>{
+        if(user.role!=='admin'){
+          alert('Solo el administrador puede eliminar productos');
+          return;
+        }
+        if(confirm('¿Eliminar producto #' + p.id + '?')){
+          Products.remove(p.id);
+          render();
+        }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    const payload = {
+      name: data.name.trim(),
+      price: Number(data.price),
+      stock: Number(data.stock),
+      image: data.image.trim(),
+      description: data.description.trim()
+    };
+    if(editId){
+      Products.update(Number(data.id), payload);
+      editId = null;
+    }else{
+      Products.create(payload);
+    }
+    form.reset();
+    cancel.style.display='none';
+    render();
+  });
+  cancel.addEventListener('click', ()=>{
+    editId = null; form.reset(); cancel.style.display='none';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

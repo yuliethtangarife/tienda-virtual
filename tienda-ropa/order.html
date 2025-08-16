@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle de compra - ModaFácil</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="header">
+  <div class="container bar">
+    <a class="logo" href="index.html">ModaFácil</a>
+    <nav class="nav">
+      <a href="index.html" class="btn secondary">Tienda</a>
+      <a href="cart.html" class="btn secondary" id="miniCartBtn">Carrito (<span id="miniCartCount">0</span>)</a>
+      <a href="login.html" class="btn" id="loginBtn">Login</a>
+      <button class="btn secondary" id="logoutBtn" style="display:none">Salir</button>
+    </nav>
+  </div>
+</header>
+<div class="container">
+
+<h1>Detalle de compra</h1>
+<div id="orderView"></div>
+
+</div>
+<footer class="footer">
+
+</footer>
+<script src="js/store.js"></script>
+<script>
+(function(){
+  const ov = document.getElementById('orderView');
+  const order = LS.get('lastOrder', null);
+  if(!order){
+    ov.innerHTML = '<div class="empty">No hay compra registrada. Vuelve a la <a href="index.html">tienda</a>.</div>';
+    return;
+  }
+  const rows = order.items.map(i=>{
+    const p = Products.find(i.productId);
+    const subtotal = p.price * i.qty;
+    return `<tr>
+      <td>${p.name}</td>
+      <td>${i.qty}</td>
+      <td>${formatCurrency(p.price)}</td>
+      <td>${formatCurrency(subtotal)}</td>
+    </tr>`;
+  }).join('');
+  ov.innerHTML = `
+    <div class="card">
+      <div class="content">
+        <div class="row" style="justify-content:space-between">
+          <strong>Orden #${order.id}</strong>
+          <small>${new Date(order.date).toLocaleString('es-CO')}</small>
+        </div>
+        <hr/>
+        <h3>Cliente</h3>
+        <p><strong>${order.customer.name}</strong><br>${order.customer.email}<br>${order.customer.address}</p>
+        <p><strong>Método de pago:</strong> ${order.method}${order.notes? ' • '+order.notes : ''}</p>
+        <h3>Productos</h3>
+        <table class="table">
+          <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="row" style="justify-content:space-between">
+          <strong>Total</strong>
+          <strong>${formatCurrency(order.total)}</strong>
+        </div>
+        <div class="row">
+          <a class="btn" href="index.html">Volver a la tienda</a>
+          <a class="btn secondary" href="dashboard.html">Ir al dashboard</a>
+        </div>
+      </div>
+    </div>`;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+
+:root{
+  --bg:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --primary:#2563eb;
+  --primary-600:#1d4ed8;
+  --danger:#dc2626;
+  --success:#059669;
+  --card:#f9fafb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;background:var(--bg);color:var(--text);}
+a{color:inherit;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:16px}
+.header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e7eb;z-index:10}
+.header .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0}
+.logo-img {
+  height: 80px;   /* Ajusta el tamaño del logo */
+  width: auto;    /* Mantiene proporción */
+  display: block; /* Quita espacio raro debajo de la imagen */
+}
+
+.nav{display:flex;gap:12px;align-items:center}
+.btn{appearance:none;border:none;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.secondary{background:#1118270d;color:#111827;border:1px solid #e5e7eb}
+.btn.danger{background:var(--danger)}
+.btn.success{background:var(--success)}
+.input, select, textarea{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:260px;object-fit:cover;background:#fff}
+.card .content{padding:12px;display:flex;flex-direction:column;gap:8px}
+.price{font-weight:700}
+.badge{font-size:12px;padding:4px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;width:max-content}
+.row{display:flex;gap:12px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.space{height:12px}
+.table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+.table th,.table td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}
+.table tr:last-child td{border-bottom:none}
+.kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#11182710;padding:2px 6px;border-radius:6px;border:1px solid #e5e7eb}
+.footer{padding:24px 0;color:var(--muted);text-align:center;border-top:1px solid #e5e7eb;margin-top:24px}
+.form{display:grid;gap:12px}
+.card.inline{flex-direction:row}
+.card.inline img{width:120px;height:120px}
+small{color:var(--muted)}
+hr{border:none;border-top:1px solid #e5e7eb;margin:12px 0}
+.empty{padding:24px;border:1px dashed #e5e7eb;border-radius:12px;text-align:center;color:var(--muted)}

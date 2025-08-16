@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - TOMIS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="header">
+  <div class="container bar">
+    <a class="logo" href="index.html">TOMIS</a>
+    <nav class="nav">
+      <a href="index.html" class="btn secondary">Tienda</a>
+      <a href="cart.html" class="btn secondary" id="miniCartBtn">Carrito (<span id="miniCartCount">0</span>)</a>
+      <a href="login.html" class="btn" id="loginBtn">Login</a>
+      <button class="btn secondary" id="logoutBtn" style="display:none">Salir</button>
+    </nav>
+  </div>
+</header>
+<div class="container">
+
+<h1>Login</h1>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+    <div class="content">
+      <h3>Iniciar sesión</h3>
+      <form class="form" id="loginForm">
+        <input class="input" name="username" placeholder="Usuario" required>
+        <input class="input" type="password" name="password" placeholder="Contraseña" required>
+        <button class="btn" type="submit">Entrar</button>
+        <small>Usuarios de prueba: <span class="kbd">admin/admin123</span> y <span class="kbd">vendedor/vendedor123</span></small>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="content">
+      <h3>Registro</h3>
+      <form class="form" id="regForm">
+        <input class="input" name="username" placeholder="Usuario" required>
+        <input class="input" type="password" name="password" placeholder="Contraseña" required>
+        <select class="input" name="role" required>
+          <option value="" disabled selected>Rol</option>
+          <option value="admin">Administrador</option>
+          <option value="seller">Vendedor</option>
+        </select>
+        <button class="btn success" type="submit">Crear cuenta</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+</div>
+<footer class="footer">
+  <div class="container">Proyecto de ejemplo HTML/CSS/JS – Reemplaza imágenes en <span class="kbd">/assets/images</span></div>
+</footer>
+<script src="js/store.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const user = Auth.login(fd.get('username'), fd.get('password'));
+  if(user){
+    alert('Bienvenido ' + user.username);
+    location.href = 'dashboard.html';
+  }else{
+    alert('Usuario o contraseña incorrectos');
+  }
+});
+document.getElementById('regForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try{
+    const u = Auth.register(fd.get('username'), fd.get('password'), fd.get('role'));
+    alert('Usuario creado: ' + u.username);
+    e.target.reset();
+  }catch(err){
+    alert(err.message);
+  }
+});
+</script>
+</body>
+</html>
